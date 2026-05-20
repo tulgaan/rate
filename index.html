@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rate Check</title>
+  <style>
+    :root {
+      --bg1: #090917;
+      --bg2: #1b1230;
+      --pink: #ff4f9a;
+      --purple: #b892ff;
+      --blue: #77e4ff;
+      --gold: #ffd166;
+      --white: #fff8fc;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--white);
+      background:
+        radial-gradient(circle at 18% 18%, rgba(255,79,154,.32), transparent 28%),
+        radial-gradient(circle at 84% 16%, rgba(119,228,255,.22), transparent 25%),
+        radial-gradient(circle at 48% 92%, rgba(255,209,102,.14), transparent 32%),
+        linear-gradient(135deg, var(--bg1), var(--bg2));
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      padding: 22px;
+    }
+
+    .orb {
+      position: fixed;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      filter: blur(12px);
+      opacity: .18;
+      pointer-events: none;
+      animation: drift 7s ease-in-out infinite;
+      z-index: 0;
+    }
+
+    .orb.one { background: var(--pink); top: 12%; left: 8%; }
+    .orb.two { background: var(--blue); right: 10%; bottom: 14%; animation-delay: -2s; }
+
+    @keyframes drift {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(18px, -22px) scale(1.08); }
+    }
+
+    .card {
+      position: relative;
+      z-index: 2;
+      width: min(580px, 100%);
+      border: 1px solid rgba(255,255,255,.2);
+      background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.08));
+      backdrop-filter: blur(18px);
+      border-radius: 34px;
+      padding: 30px;
+      box-shadow: 0 30px 90px rgba(0,0,0,.38);
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.12);
+      border: 1px solid rgba(255,255,255,.16);
+      color: #f1ecff;
+      font-size: 14px;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(32px, 7vw, 56px);
+      line-height: 1;
+      letter-spacing: -2px;
+      text-shadow: 0 12px 35px rgba(255,79,154,.35);
+    }
+
+    .gradient {
+      background: linear-gradient(90deg, var(--gold), var(--pink), var(--blue));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    p {
+      margin: 16px auto 0;
+      max-width: 455px;
+      line-height: 1.65;
+      color: rgba(255,255,255,.86);
+    }
+
+    .questionBox {
+      margin-top: 24px;
+      padding: 20px;
+      border-radius: 24px;
+      background: rgba(255,255,255,.1);
+      border: 1px solid rgba(255,255,255,.16);
+    }
+
+    .question {
+      font-size: clamp(22px, 5vw, 34px);
+      font-weight: 950;
+      line-height: 1.15;
+      margin-bottom: 18px;
+    }
+
+    .valueBubble {
+      width: 92px;
+      height: 92px;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 18px;
+      border-radius: 28px;
+      font-size: 42px;
+      font-weight: 1000;
+      color: #17091f;
+      background: linear-gradient(135deg, var(--gold), var(--pink));
+      box-shadow: 0 18px 45px rgba(255,79,154,.28);
+      transform: rotate(-3deg);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--pink);
+      cursor: pointer;
+      margin: 12px 0;
+    }
+
+    .scale {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      color: rgba(255,255,255,.7);
+      margin-bottom: 16px;
+      text-align: left;
+    }
+
+    button {
+      border: 0;
+      border-radius: 18px;
+      padding: 15px 18px;
+      font-weight: 900;
+      color: #17091f;
+      background: linear-gradient(135deg, var(--gold), var(--pink));
+      cursor: pointer;
+      box-shadow: 0 14px 30px rgba(255,79,154,.3);
+      transition: transform .2s ease, filter .2s ease;
+      width: 100%;
+    }
+
+    button:hover { transform: translateY(-2px); filter: brightness(1.08); }
+    button:active { transform: scale(.97); }
+
+    .checking, .result { display: none; margin-top: 24px; }
+
+    .bar {
+      height: 16px;
+      width: 100%;
+      background: rgba(255,255,255,.12);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,.16);
+      margin-top: 14px;
+    }
+
+    .fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--blue), var(--pink), var(--gold));
+      transition: width .35s ease;
+    }
+
+    .status {
+      margin-top: 12px;
+      font-size: 14px;
+      color: rgba(255,255,255,.72);
+    }
+
+    .result { animation: pop .65s cubic-bezier(.2,1.4,.4,1) both; }
+
+    @keyframes pop {
+      from { transform: translateY(18px) scale(.9); opacity: 0; }
+      to { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    .emoji {
+      font-size: 90px;
+      filter: drop-shadow(0 18px 40px rgba(0,0,0,.3));
+      animation: bounce 1s infinite ease-in-out;
+    }
+
+    @keyframes bounce {
+      0%,100% { transform: translateY(0) rotate(-4deg); }
+      50% { transform: translateY(-12px) rotate(4deg); }
+    }
+
+    .roast {
+      font-size: clamp(24px, 6vw, 42px);
+      font-weight: 1000;
+      line-height: 1.08;
+      margin-top: 12px;
+    }
+
+    .tiny {
+      margin-top: 14px;
+      font-size: 13px;
+      color: rgba(255,255,255,.68);
+    }
+
+    .actions {
+      display: grid;
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    .ghost {
+      background: rgba(255,255,255,.12);
+      color: white;
+      border: 1px solid rgba(255,255,255,.18);
+      box-shadow: none;
+    }
+
+    .floating {
+      position: fixed;
+      z-index: 1;
+      font-size: 38px;
+      pointer-events: none;
+      animation: floatUp 2.6s ease-out forwards;
+    }
+
+    @keyframes floatUp {
+      from { transform: translateY(0) scale(.7) rotate(0); opacity: 1; }
+      to { transform: translateY(-120px) scale(1.4) rotate(28deg); opacity: 0; }
+    }
+
+    @media (max-width: 520px) {
+      .card { padding: 22px; border-radius: 26px; }
+      .scale { font-size: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="orb one"></div>
+  <div class="orb two"></div>
+
+  <main class="card">
+    <div class="badge">💌 Private question</div>
+    <h1>Зүгээр л <span class="gradient">үнэнээрээ</span></h1>
+    <p>Доорх асуултад 1–10 хооронд үнэлгээ өгөөд илгээгээрэй. Хэт удаан бодвол хариулт чинь илүү сэжигтэй болно шүү 😌</p>
+
+    <section class="questionBox" id="questionBox">
+      <div class="question">Чи Ганаад хэр дуртай вэ?</div>
+      <div class="valueBubble" id="valueBubble">5</div>
+      <input id="rateSlider" type="range" min="1" max="10" value="5" oninput="updateValue()" />
+      <div class="scale">
+        <span>1 — бараг үгүй</span>
+        <span>10 — маш их</span>
+      </div>
+      <button onclick="submitRate()">Илгээх</button>
+    </section>
+
+    <section class="checking" id="checkingBox">
+      <strong>Хариултыг боловсруулж байна...</strong>
+      <div class="bar"><div class="fill" id="fill"></div></div>
+      <div class="status" id="status">Оноог хадгалж байна...</div>
+    </section>
+
+    <section class="result" id="resultBox">
+      <div class="emoji" id="emoji">😂</div>
+      <div class="roast" id="roastText"></div>
+      <p id="descText"></p>
+      <div class="actions">
+        <button onclick="tryAgain()">Дахиад сонгох</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const slider = document.getElementById('rateSlider');
+    const valueBubble = document.getElementById('valueBubble');
+
+    const statuses = [
+      'Оноог хадгалж байна...',
+      'Хариултын түвшинг тооцоолж байна...',
+      'Ичих магадлалыг шалгаж байна...',
+      'Үнэнтэй ойролцоо эсэхийг тааруулж байна...',
+      'Дүгнэлт бэлдэж байна...',
+      'Бараг боллоо...'
+    ];
+
+    function updateValue() {
+      const v = Number(slider.value);
+      valueBubble.textContent = v;
+      valueBubble.style.transform = `rotate(${(v - 5) * 2}deg) scale(${1 + v / 60})`;
+
+      if (v <= 3) {
+        valueBubble.style.background = 'linear-gradient(135deg, #77e4ff, #b892ff)';
+      } else if (v <= 7) {
+        valueBubble.style.background = 'linear-gradient(135deg, #ffd166, #ff4f9a)';
+      } else {
+        valueBubble.style.background = 'linear-gradient(135deg, #80ed99, #ffd166, #ff4f9a)';
+      }
+    }
+
+    function submitRate() {
+      document.getElementById('questionBox').style.display = 'none';
+      document.getElementById('checkingBox').style.display = 'block';
+
+      let progress = 0;
+      let step = 0;
+      const fill = document.getElementById('fill');
+      const status = document.getElementById('status');
+
+      const timer = setInterval(() => {
+        progress += Math.floor(Math.random() * 17) + 9;
+        if (progress > 100) progress = 100;
+        fill.style.width = progress + '%';
+        status.textContent = statuses[step % statuses.length];
+        step++;
+
+        if (progress > 55) spawnEmoji();
+
+        if (progress >= 100) {
+          clearInterval(timer);
+          setTimeout(showResult, 550);
+        }
+      }, 500);
+    }
+
+    function showResult() {
+      const v = Number(slider.value);
+      const emoji = document.getElementById('emoji');
+      const roast = document.getElementById('roastText');
+      const desc = document.getElementById('descText');
+
+      document.getElementById('checkingBox').style.display = 'none';
+      document.getElementById('resultBox').style.display = 'block';
+
+      if (v <= 3) {
+        emoji.textContent = '🤨';
+        roast.textContent = `${v}/10 уу? Худлаа даа`;
+        desc.textContent = 'Ичсэн хүн хүн ална гэдэг чинь энэ дээ😭';
+      } else if (v <= 6) {
+        emoji.textContent = '🫣';
+        roast.textContent = `${v}/10 — бас л худлаа даа`;
+        desc.textContent = 'Нуугаад яах вэ, зүрхээ дага даа😏';
+      } else if (v <= 8) {
+        emoji.textContent = '😏';
+        roast.textContent = `${v}/10 — мэдэж байсан юм аа`;
+        desc.textContent = 'Мэдрэмж өндөр байна шүү. Гэхдээ яагаад 10 биш гэж? 😏';
+      } else {
+        emoji.textContent = '💘';
+        roast.textContent = `${v}/10 — зүрхээ дагасан байна шүү`;
+        desc.textContent = 'Зүрх зүрх💘💘💘💘💘💘';
+      }
+
+      for (let i = 0; i < 18; i++) setTimeout(spawnEmoji, i * 70);
+    }
+
+    function tryAgain() {
+      document.getElementById('resultBox').style.display = 'none';
+      document.getElementById('questionBox').style.display = 'block';
+      document.getElementById('fill').style.width = '0%';
+      slider.value = 5;
+      updateValue();
+    }
+
+    function spawnEmoji() {
+      const emojis = ['😂', '😭', '👀', '💘', '🤨', '😏', '✨', '🫣'];
+      const el = document.createElement('div');
+      el.className = 'floating';
+      el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      el.style.left = Math.random() * 90 + 5 + 'vw';
+      el.style.top = Math.random() * 75 + 15 + 'vh';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 2700);
+    }
+
+    updateValue();
+  </script>
+</body>
+</html>
+
